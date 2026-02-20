@@ -1,6 +1,6 @@
 window.SITE_HUB_CONFIG = {
   meta: {
-    title: "Qingjl 站点导航中心",
+    title: "Noah 的数字任意门 🚀", 
     subtitle: "统一管理我的个人站点、工具和内容平台",
     ownerBadge: "QINGJL HUB",
     footer: "纯前端实现。配置文件：config/sites.config.js。支持 file:// 直接打开。"
