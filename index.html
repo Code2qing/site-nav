@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>站点导航中心</title>
+    <meta name="description" content="Vue 版个人站点导航页，支持配置驱动、筛选、收藏与动效交互。" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <div class="scene" aria-hidden="true">
+        <canvas v-if="particlesEnabled" id="particleCanvas" class="particle-canvas"></canvas>
+        <div v-if="backgroundMotionEnabled" class="mesh mesh-a"></div>
+        <div v-if="backgroundMotionEnabled" class="mesh mesh-b"></div>
+        <div v-if="backgroundMotionEnabled" class="mesh mesh-c"></div>
+      </div>
+
+      <div class="shell">
+        <header class="hero">
+          <div class="hero-copy">
+            <span class="badge">{{ meta.ownerBadge || 'SITE NAV' }}</span>
+            <h1>{{ meta.title || '站点导航中心' }}</h1>
+            <p>{{ meta.subtitle || '一个页面管理你的所有站点入口' }}</p>
+          </div>
+          <div class="hero-stats">
+            <article class="stat-card">
+              <span>总站点</span>
+              <strong>{{ allSites.length }}</strong>
+            </article>
+            <article class="stat-card">
+              <span>分组</span>
+              <strong>{{ sections.length }}</strong>
+            </article>
+            <article class="stat-card">
+              <span>最近访问</span>
+              <strong>{{ recentVisits.length }}</strong>
+            </article>
+          </div>
+        </header>
+
+        <section class="toolbar" aria-label="筛选工具栏">
+          <label class="search-wrap" for="searchInput">
+            <input
+              id="searchInput"
+              v-model.trim="query"
+              type="search"
+              placeholder="搜索站点名称、描述、标签..."
+              autocomplete="off"
+            />
+          </label>
+          <div class="actions">
+            <button class="ghost perf-switch" type="button" @click="togglePerformanceMode">
+              性能：{{ performanceModeName }}
+            </button>
+            <button class="ghost theme-switch" type="button" @click="toggleTheme">
+              主题：{{ themeName }}
+            </button>
+            <button class="ghost" :class="{ active: onlyFavorites }" type="button" @click="onlyFavorites = !onlyFavorites">
+              仅看收藏
+            </button>
+            <button class="ghost" :class="{ active: sortRecent }" type="button" @click="sortRecent = !sortRecent">
+              最近访问优先
+            </button>
+            <button class="ghost" type="button" @click="resetFilters">重置</button>
+          </div>
+        </section>
+
+        <section class="chips" aria-label="分组筛选">
+          <button
+            v-for="chip in sectionChips"
+            :key="chip.id"
+            class="chip"
+            :class="{ active: activeSection === chip.id }"
+            type="button"
+            @click="activeSection = chip.id"
+          >
+            {{ chip.title }} ({{ chip.count }})
+          </button>
+        </section>
+
+        <main>
+          <transition-group name="card" tag="section" class="grid" aria-live="polite">
+            <article
+              v-for="site in visibleSites"
+              :key="site.id"
+              class="site-card"
+              :class="{ tilt: cardTiltEnabled }"
+              :style="{ '--accent-soft': toSoftColor(site.sectionAccent) }"
+              @mousemove="onCardMove($event)"
+              @mouseleave="onCardLeave($event)"
+            >
+              <div class="card-head">
+                <h2>{{ site.name }}</h2>
+                <span class="icon">{{ site.icon || '🔗' }}</span>
+              </div>
+
+              <p class="desc">{{ site.description || '暂无描述' }}</p>
+
+              <div class="meta-row">
+                <span class="pill section">{{ site.sectionTitle }}</span>
+                <span v-for="tag in site.tags.slice(0, 3)" :key="site.id + tag" class="pill tag">{{ tag }}</span>
+              </div>
+
+              <div class="card-actions">
+                <a
+                  class="enter"
+                  :href="site.url"
+                  :target="openInNewTab ? '_blank' : '_self'"
+                  rel="noreferrer"
+                  @click="trackRecent(site.id)"
+                >
+                  进入站点
+                </a>
+                <button
+                  class="star"
+                  :class="{ active: isFavorite(site.id) }"
+                  :title="isFavorite(site.id) ? '取消收藏' : '收藏'"
+                  type="button"
+                  @click="toggleFavorite(site.id)"
+                >
+                  ★
+                </button>
+              </div>
+            </article>
+          </transition-group>
+
+          <p v-if="visibleSites.length === 0" class="empty">
+            没有匹配结果，请调整筛选条件。
+          </p>
+        </main>
+
+        <footer class="footer">
+          <p>{{ meta.footer || '配置文件位于 config/sites.config.js，修改后刷新页面即可生效。' }}</p>
+        </footer>
+      </div>
+    </div>
+
+    <noscript>该页面需要启用 JavaScript 才能运行。</noscript>
+    <script src="./config/sites.config.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="./assets/app.js"></script>
+  </body>
+</html>
